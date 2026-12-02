@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/boss_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/cinder_warden.tscn" id="2_boss"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.3, 0.28, 0.26, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(24, 1, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("StandardMaterial3D_stone")
+size = Vector3(24, 1, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_long"]
+size = Vector3(26, 4, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_long"]
+material = SubResource("StandardMaterial3D_stone")
+size = Vector3(26, 4, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_side"]
+size = Vector3(1, 4, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_side"]
+material = SubResource("StandardMaterial3D_stone")
+size = Vector3(1, 4, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_half"]
+size = Vector3(11, 4, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_half"]
+material = SubResource("StandardMaterial3D_stone")
+size = Vector3(11, 4, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fog"]
+size = Vector3(4, 4, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fog"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.85, 0.85, 0.95, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fog"]
+material = SubResource("StandardMaterial3D_fog")
+size = Vector3(4, 4, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_entry"]
+size = Vector3(4, 3, 2.5)
+
+[node name="BossArena" type="Node3D" node_paths=PackedStringArray("boss", "boss_health", "fog_gate", "inside_point")]
+script = ExtResource("1_arena")
+boss_id = &"cinder_warden"
+boss = NodePath("CinderWarden")
+boss_health = NodePath("CinderWarden/HealthComponent")
+fog_gate = NodePath("FogGate")
+inside_point = NodePath("InsidePoint")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WallNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallNorth"]
+shape = SubResource("BoxShape3D_wall_long")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallNorth"]
+mesh = SubResource("BoxMesh_wall_long")
+
+[node name="WallEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallEast"]
+shape = SubResource("BoxShape3D_wall_side")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallEast"]
+mesh = SubResource("BoxMesh_wall_side")
+
+[node name="WallWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallWest"]
+shape = SubResource("BoxShape3D_wall_side")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallWest"]
+mesh = SubResource("BoxMesh_wall_side")
+
+[node name="WallSouthLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2, 12.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallSouthLeft"]
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallSouthLeft"]
+mesh = SubResource("BoxMesh_wall_half")
+
+[node name="WallSouthRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2, 12.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallSouthRight"]
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallSouthRight"]
+mesh = SubResource("BoxMesh_wall_half")
+
+[node name="FogGate" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 12.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FogGate"]
+shape = SubResource("BoxShape3D_fog")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FogGate"]
+mesh = SubResource("BoxMesh_fog")
+
+[node name="EntryArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 14.2)
+collision_layer = 32
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntryArea"]
+shape = SubResource("BoxShape3D_entry")
+
+[node name="InsidePoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="CinderWarden" parent="." instance=ExtResource("2_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[connection signal="body_entered" from="EntryArea" to="." method="_on_gate_body_entered"]
+[connection signal="body_exited" from="EntryArea" to="." method="_on_gate_body_exited"]

@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/cinder_warden.gd" id="1_boss"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://components/hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://components/attack_component.gd" id="4_attack"]
+[ext_resource type="Resource" path="res://resources/warden_sweep.tres" id="5_sweep"]
+[ext_resource type="Resource" path="res://resources/warden_slam.tres" id="6_slam"]
+[ext_resource type="Resource" path="res://resources/warden_sweep_phase2.tres" id="7_sweep2"]
+[ext_resource type="Resource" path="res://resources/warden_slam_phase2.tres" id="8_slam2"]
+[ext_resource type="Script" path="res://components/lock_on_target.gd" id="9_target"]
+[ext_resource type="Script" path="res://components/soul_reward.gd" id="10_souls"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.8
+height = 3.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.18, 0.16, 0.15, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.8
+height = 3.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+size = Vector3(0.4, 0.3, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_metal"]
+albedo_color = Color(0.5, 0.45, 0.4, 1)
+metallic = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_sword"]
+material = SubResource("StandardMaterial3D_metal")
+size = Vector3(0.14, 0.14, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hammer"]
+material = SubResource("StandardMaterial3D_metal")
+size = Vector3(0.45, 0.45, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sweep"]
+size = Vector3(4.5, 2.5, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slam"]
+size = Vector3(3, 2.5, 3)
+
+[node name="CinderWarden" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_boss")
+sweep_phase2 = ExtResource("7_sweep2")
+slam_phase2 = ExtResource("8_slam2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Head" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.8)
+mesh = SubResource("BoxMesh_head")
+
+[node name="SweepPivot" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="Sword" type="MeshInstance3D" parent="Visual/SweepPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, -1.2)
+mesh = SubResource("BoxMesh_sword")
+
+[node name="SlamTilt" type="Node3D" parent="Visual"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.9, 2.2, 0)
+
+[node name="SlamPivot" type="Node3D" parent="Visual/SlamTilt"]
+
+[node name="Hammer" type="MeshInstance3D" parent="Visual/SlamTilt/SlamPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+mesh = SubResource("BoxMesh_hammer")
+
+[node name="SweepHitbox" type="Area3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2)
+collision_layer = 16
+collision_mask = 2
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/SweepHitbox"]
+shape = SubResource("BoxShape3D_sweep")
+
+[node name="SlamHitbox" type="Area3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -2.2)
+collision_layer = 16
+collision_mask = 2
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/SlamHitbox"]
+shape = SubResource("BoxShape3D_slam")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 600.0
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="SweepAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "swing_pivot")]
+script = ExtResource("4_attack")
+attack = ExtResource("5_sweep")
+hitbox = NodePath("../Visual/SweepHitbox")
+swing_pivot = NodePath("../Visual/SweepPivot")
+player_input = false
+swing_arc_deg = 90.0
+
+[node name="SlamAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "swing_pivot")]
+script = ExtResource("4_attack")
+attack = ExtResource("6_slam")
+hitbox = NodePath("../Visual/SlamHitbox")
+swing_pivot = NodePath("../Visual/SlamTilt/SlamPivot")
+player_input = false
+swing_arc_deg = 70.0
+
+[node name="LockOnTarget" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+script = ExtResource("9_target")
+
+[node name="SoulReward" type="Node" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("10_souls")
+health = NodePath("../HealthComponent")
+soul_value = 2000
+
+[connection signal="attack_finished" from="SweepAttack" to="." method="_on_attack_finished"]
+[connection signal="attack_finished" from="SlamAttack" to="." method="_on_attack_finished"]
+[connection signal="health_changed" from="HealthComponent" to="." method="_on_health_changed"]
+[connection signal="died" from="HealthComponent" to="." method="_on_died"]

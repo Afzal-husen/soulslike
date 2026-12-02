@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="2_rig"]
+[ext_resource type="Script" path="res://components/lock_on_component.gd" id="3_lock"]
+[ext_resource type="Script" path="res://components/stamina_component.gd" id="4_stamina"]
+[ext_resource type="Script" path="res://components/attack_component.gd" id="5_attack"]
+[ext_resource type="Resource" path="res://resources/player_light_attack.tres" id="6_light"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="7_health"]
+[ext_resource type="Script" path="res://components/hurtbox.gd" id="8_hurtbox"]
+[ext_resource type="Script" path="res://components/block_component.gd" id="9_block"]
+[ext_resource type="Script" path="res://components/flask_component.gd" id="10_flask"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shield"]
+albedo_color = Color(0.45, 0.3, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shield"]
+material = SubResource("StandardMaterial3D_shield")
+size = Vector3(0.5, 0.6, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sword"]
+albedo_color = Color(0.8, 0.8, 0.85, 1)
+metallic = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_sword"]
+material = SubResource("StandardMaterial3D_sword")
+size = Vector3(0.06, 0.06, 1.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
+size = Vector3(1.8, 1.4, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_indicator"]
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(1, 0.15, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_indicator"]
+material = SubResource("StandardMaterial3D_indicator")
+radius = 0.08
+height = 0.16
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_nose"]
+size = Vector3(0.2, 0.2, 0.3)
+
+[node name="Player" type="CharacterBody3D" groups=["player"] node_paths=PackedStringArray("stamina", "health")]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_player")
+stamina = NodePath("StaminaComponent")
+health = NodePath("HealthComponent")
+
+[node name="StaminaComponent" type="Node" parent="."]
+script = ExtResource("4_stamina")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("7_health")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health", "block")]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("8_hurtbox")
+health = NodePath("../HealthComponent")
+block = NodePath("../BlockComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Nose" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.45)
+mesh = SubResource("BoxMesh_nose")
+
+[node name="SwordPivot" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="Sword" type="MeshInstance3D" parent="Visual/SwordPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -0.6)
+mesh = SubResource("BoxMesh_sword")
+
+[node name="Shield" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1, -0.1)
+mesh = SubResource("BoxMesh_shield")
+
+[node name="Hitbox" type="Area3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.9)
+collision_layer = 8
+collision_mask = 4
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Hitbox"]
+shape = SubResource("BoxShape3D_hitbox")
+
+[node name="AttackComponent" type="Node" parent="." node_paths=PackedStringArray("stamina", "hitbox", "swing_pivot")]
+script = ExtResource("5_attack")
+attack = ExtResource("6_light")
+stamina = NodePath("../StaminaComponent")
+hitbox = NodePath("../Visual/Hitbox")
+swing_pivot = NodePath("../Visual/SwordPivot")
+
+[node name="BlockComponent" type="Node" parent="." node_paths=PackedStringArray("stamina", "facing", "shield")]
+script = ExtResource("9_block")
+stamina = NodePath("../StaminaComponent")
+facing = NodePath("../Visual")
+shield = NodePath("../Visual/Shield")
+
+[node name="FlaskComponent" type="Node" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("10_flask")
+health = NodePath("../HealthComponent")
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2_rig")]
+target = NodePath("..")
+
+[node name="LockOnComponent" type="Node" parent="." node_paths=PackedStringArray("body", "indicator")]
+script = ExtResource("3_lock")
+body = NodePath("..")
+indicator = NodePath("Indicator")
+
+[node name="Indicator" type="MeshInstance3D" parent="LockOnComponent"]
+top_level = true
+visible = false
+mesh = SubResource("SphereMesh_indicator")
+
+[connection signal="target_locked" from="LockOnComponent" to="." method="set_focus"]
+[connection signal="target_released" from="LockOnComponent" to="." method="clear_focus"]
+[connection signal="target_locked" from="LockOnComponent" to="CameraRig" method="set_focus"]
+[connection signal="target_released" from="LockOnComponent" to="CameraRig" method="clear_focus"]
+[connection signal="roll_started" from="." to="AttackComponent" method="set_locked" binds= [true]]
+[connection signal="roll_ended" from="." to="AttackComponent" method="set_locked" binds= [false]]
+[connection signal="attack_started" from="AttackComponent" to="." method="set_attacking" binds= [true]]
+[connection signal="attack_finished" from="AttackComponent" to="." method="set_attacking" binds= [false]]
+[connection signal="block_started" from="BlockComponent" to="." method="set_blocking" binds= [true]]
+[connection signal="block_ended" from="BlockComponent" to="." method="set_blocking" binds= [false]]
+[connection signal="roll_started" from="." to="BlockComponent" method="set_locked" binds= [true]]
+[connection signal="roll_ended" from="." to="BlockComponent" method="set_locked" binds= [false]]
+[connection signal="attack_started" from="AttackComponent" to="BlockComponent" method="set_locked" binds= [true]]
+[connection signal="attack_finished" from="AttackComponent" to="BlockComponent" method="set_locked" binds= [false]]
+[connection signal="died" from="HealthComponent" to="AttackComponent" method="cancel"]
+[connection signal="died" from="HealthComponent" to="AttackComponent" method="set_locked" binds= [true]]
+[connection signal="died" from="HealthComponent" to="BlockComponent" method="set_locked" binds= [true]]
+[connection signal="died" from="HealthComponent" to="LockOnComponent" method="release"]
+[connection signal="died" from="HealthComponent" to="LockOnComponent" method="set_process_unhandled_input" binds= [false]]
+[connection signal="roll_started" from="." to="FlaskComponent" method="set_locked" binds= [true]]
+[connection signal="roll_ended" from="." to="FlaskComponent" method="set_locked" binds= [false]]
+[connection signal="attack_started" from="AttackComponent" to="FlaskComponent" method="set_locked" binds= [true]]
+[connection signal="attack_finished" from="AttackComponent" to="FlaskComponent" method="set_locked" binds= [false]]
+[connection signal="drink_started" from="FlaskComponent" to="." method="set_drinking" binds= [true]]
+[connection signal="drink_finished" from="FlaskComponent" to="." method="set_drinking" binds= [false]]
+[connection signal="drink_started" from="FlaskComponent" to="AttackComponent" method="set_locked" binds= [true]]
+[connection signal="drink_finished" from="FlaskComponent" to="AttackComponent" method="set_locked" binds= [false]]
+[connection signal="drink_started" from="FlaskComponent" to="BlockComponent" method="set_locked" binds= [true]]
+[connection signal="drink_finished" from="FlaskComponent" to="BlockComponent" method="set_locked" binds= [false]]
+[connection signal="died" from="HealthComponent" to="FlaskComponent" method="cancel"]
+[connection signal="died" from="HealthComponent" to="FlaskComponent" method="set_locked" binds= [true]]

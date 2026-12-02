@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+damage = 30.0
+stamina_cost = 0.0
+windup_time = 0.8
+active_time = 0.2
+recovery_time = 0.8
